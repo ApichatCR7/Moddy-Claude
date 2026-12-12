@@ -7,7 +7,6 @@ import {
   readRememberedAdvisor,
   readSnapshot,
   refresh,
-  setFocus,
   setNotice,
 } from './state'
 
@@ -32,20 +31,9 @@ export async function toggleAutocompact($: EngineInterface): Promise<void> {
   await refresh($)
 }
 
-/**
- * Opens the Pane, at the top or, from the Band's Advisor segment, at the
- * Advisor model picker.
- */
-export async function openPane(
-  $: EngineInterface,
-  at: 'advisor' | null,
-): Promise<void> {
-  await setFocus($, at)
-  await $.ui.open({
-    id: PANE_ID,
-    title: PANE_TITLE,
-    ...(at === null ? {} : { focus: true as const }),
-  })
+/** Opens the Pane beside the chat, as `/session-controls` asks. */
+export async function openPane($: EngineInterface): Promise<void> {
+  await $.ui.open({ id: PANE_ID, title: PANE_TITLE })
 }
 
 /**

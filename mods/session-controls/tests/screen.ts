@@ -1,12 +1,13 @@
 // What a person sees and does on the desktop surface, in the Mod's own words:
-// the Band above the prompt and the Pane beside the chat. Helpers here read
+// the Pane beside the chat, and the row above the prompt the Mod leaves alone. Helpers here read
 // only what a person reads (text, which options exist, which is chosen).
 import type { ElementQuery, FoundElement } from 'claude-code/testing'
 
 export const PLUGIN = 'session-controls'
 export const PANE_ID = 'session-controls'
 
-export const BAND = {
+/** The row above the prompt box, which belongs to the desktop app. */
+export const ABOVE_PROMPT = {
   plugin: PLUGIN,
   surface: 'desktop',
   component: 'AbovePrompt',
@@ -38,10 +39,6 @@ export const PANE = {
 
 type Mounted = { find: (query: ElementQuery) => Promise<FoundElement | undefined> }
 type Option = { value: string; label?: string }
-
-/** Everything the Band says on its one row. */
-export const bandText = async (band: Mounted): Promise<string | undefined> =>
-  (await band.find({ type: 'Box', key: 'band' }))?.text
 
 /** The words of a Locked control (a 🔒 and its reason), or undefined. */
 export const lockedText = async (

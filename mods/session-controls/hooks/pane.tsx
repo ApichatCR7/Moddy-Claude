@@ -3,7 +3,7 @@ import type { EngineInterface, RenderInput } from 'claude-code'
 import { pickAdvisor, pickThreshold, toggleAutocompact } from './actions'
 import { advisorChoice } from './advisors'
 import { formatLocked, formatOnOff, formatThreshold } from './format'
-import { readFocus, readNotice, readSnapshot } from './state'
+import { readNotice, readSnapshot } from './state'
 import { thresholdChoice } from './threshold'
 
 export async function drawPane(
@@ -13,7 +13,6 @@ export async function drawPane(
   const { Box, Button, Select, Text } = $.ui.resolve(e)
   const state = await readSnapshot($)
   const notice = await readNotice($)
-  const focus = await readFocus($)
 
   const { window, threshold } = state
   const isOn = state.autocompact.isOn
@@ -69,7 +68,6 @@ export async function drawPane(
               key="advisor"
               options={advisor.options}
               value={advisor.value}
-              {...(focus === 'advisor' ? { autoFocus: true as const } : {})}
               onSelect={picked => pickAdvisor($, picked)}
             />
           </>

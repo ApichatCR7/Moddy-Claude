@@ -20,9 +20,6 @@ export const advisorValue = (setting: unknown): string => {
   return known?.value ?? setting
 }
 
-export const advisorLabel = (value: string): string =>
-  ADVISOR_MODELS.find(one => one.value === value)?.label ?? value
-
 /** The picker's options and which one is selected, whatever is saved. */
 export function advisorChoice(model: string): {
   options: { value: string; label: string }[]

@@ -36,10 +36,7 @@ const REMEMBERED_ADVISOR = 'advisor'
 /** How Claude Code's `/advisor` begins its answer when it made the change. */
 const ADVISOR_ACCEPTED = /^Advisor (set to|disabled)/i
 
-// Which Pane control the Band asked the Pane to open at.
-const focus = atom({ plugin: 'session-controls', key: 'focus' } as const, null)
-
-/** Rebuilds the snapshot; the Band and the Pane redraw when it changes. */
+/** Rebuilds the snapshot; the Pane redraws when it changes. */
 export async function refresh($: EngineInterface): Promise<void> {
   const next = await buildSnapshot($)
 
@@ -93,18 +90,6 @@ export async function readRememberedAdvisor(
   const model = await $.store.get(REMEMBERED_ADVISOR)
 
   return typeof model === 'string' && model !== '' ? model : undefined
-}
-
-/** The Pane control the Pane should open at, or null for the top. */
-export async function readFocus($: EngineInterface): Promise<'advisor' | null> {
-  return read($, focus)
-}
-
-export async function setFocus(
-  $: EngineInterface,
-  at: 'advisor' | null,
-): Promise<void> {
-  await update($, focus, () => at)
 }
 
 /** What Claude Code said about the last change, or null. */

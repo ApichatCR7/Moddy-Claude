@@ -7,7 +7,7 @@
     {
       "name": "session-controls",
       "source": "./mods/session-controls",
-      "description": "A Band and a Pane for Autocompact, Compact threshold, Context usage and the Advisor."
+      "description": "A Pane, opened with /session-controls, for Autocompact, the Compact threshold and the Advisor."
     }
   ],
   "description": "Mods that change how Claude Code behaves and looks, made for the repo owner's own use in the Claude Code desktop app."
