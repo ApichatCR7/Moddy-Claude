@@ -1,6 +1,6 @@
 // A small fake of Claude Code, standing beneath the Mod at its one seam: the
 // engine capabilities the Mod uses (session usage, settings read, config
-// list/set, command run/list, env, pane open). It behaves like the real one in
+// list/set, command run/list/register, env, pane open). It behaves like the real one in
 // the few ways the Mod can observe, so a test can change something, then look
 // at what the user sees. Nothing here knows how the Mod is built.
 import { mock } from 'claude-code/testing'
@@ -52,6 +52,7 @@ export type Call =
   | { call: 'session.usage'; breakdown: string | undefined }
   | { call: 'config.set'; key: string; value: unknown }
   | { call: 'command.run'; command: string; args: string }
+  | { call: 'command.register'; name: string }
   | { call: 'ui.open'; pane: PaneOpenArgs }
   | { call: 'ui.toast'; text: string }
 
@@ -79,6 +80,7 @@ export const fakeEngine = (on: On, initial: Partial<EngineState> = {}) => {
     ...initial,
   }
   const calls: Call[] = []
+  const registered: string[] = []
 
   mock.env(on, state.env)
   mock.store(on, state.stored)
@@ -163,13 +165,21 @@ export const fakeEngine = (on: On, initial: Partial<EngineState> = {}) => {
     const names = state.isAdvisorOffered
       ? ['autocompact', 'advisor', 'compact']
       : ['autocompact', 'compact']
-    const commands: CommandInfo[] = names.map(name => ({
-      name,
-      description: '',
-      source: 'builtin',
-    }))
+    const commands: CommandInfo[] = [
+      ...names.map(name => ({ name, description: '', source: 'builtin' as const })),
+      ...registered.map(name => ({ name, description: '', source: 'plugin' as const })),
+    ]
 
     return { value: commands }
+  })
+
+  on('command.register', (_, e) => {
+    calls.push({ call: 'command.register', name: e.name })
+    if (!registered.includes(e.name)) {
+      registered.push(e.name)
+    }
+
+    return { value: { command: e.name } }
   })
 
   on('command.run', (_, e) => {

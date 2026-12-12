@@ -27,8 +27,6 @@ declare module 'claude-code' {
     'session-controls': {
       snapshot: Shaped<ControlsSnapshot | null>
       notice: Shaped<ControlsNotice | null>
-      /** Which Pane control the Band asked the Pane to open at. */
-      focus: 'advisor' | null
       /**
        * The Advisor this session uses after an `/advisor` Claude Code
        * accepted, or null for none yet. The desktop app keeps that change for

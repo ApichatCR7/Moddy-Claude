@@ -1,14 +1,36 @@
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
-import { restoreAdvisor } from './actions'
-import { drawBand } from './band'
+import { openPane, restoreAdvisor } from './actions'
 import { drawPane } from './pane'
 import { noteAdvisorRun, refresh, setNotice } from './state'
 
+/** The slash command that opens the Pane. */
+const COMMAND = 'session-controls'
+
+/**
+ * Declares `/session-controls`; declaring it again replaces it. It runs at
+ * once mid-turn too: opening the Pane leaves the turn alone.
+ */
+async function registerCommand($: EngineInterface): Promise<void> {
+  await $.command.register({
+    name: COMMAND,
+    description: 'Open the Session controls Pane.',
+    immediate: true,
+  })
+}
+
+/** Opens the Pane for `/session-controls` and prints nothing. */
+async function runCommand($: EngineInterface): Promise<{ text: string }> {
+  await openPane($)
+
+  return { text: '' }
+}
+
 export const register: Register = on => {
-  // So the Band is right before the first message.
+  // So the Pane is ready before the first message.
   on('session.start', async ($, e, next) => {
     const started = await next(e)
+    await registerCommand($)
     await restoreAdvisor($)
     await refresh($)
 
@@ -19,6 +41,8 @@ export const register: Register = on => {
   // (`/autocompact`, `/advisor`, `/model`).
   on('session.measure', async ($, e, next) => {
     const measured = await next(e)
+    // A Mod installed mid-session missed `session.start`.
+    await registerCommand($)
     // Claude Code's words about an earlier change may be stale by now.
     await setNotice($, null)
     await refresh($)
@@ -27,7 +51,7 @@ export const register: Register = on => {
   })
 
   // A slash command runs no turn, so `session.measure` would not catch it:
-  // the Band shows what `/advisor` or `/autocompact` did as soon as it ran.
+  // the Pane shows what `/advisor` or `/autocompact` did as soon as it ran.
   on('command.run', { command: 'advisor' }, async ($, e, next) => {
     const result = await next(e)
     await noteAdvisorRun($, e.args, result.text ?? '')
@@ -43,13 +67,7 @@ export const register: Register = on => {
     return result
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    // A survey holds the band while it is up: the Band gives way to it.
-    if (e.props.hasSurvey) {
-      return next(e)
-    }
-    return drawBand($, e)
-  })
+  on('command.run', { command: COMMAND }, $ => runCommand($))
 
   // The same id `openPane` opens the Pane under.
   on('ui.render', { component: 'Pane', requestId: 'session-controls' }, ($, e) =>

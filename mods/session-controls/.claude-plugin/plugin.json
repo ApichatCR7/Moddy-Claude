@@ -1,7 +1,7 @@
 {
   "name": "session-controls",
-  "version": "0.2.1",
-  "description": "A Band and a Pane to see and change Autocompact, the Compact threshold and the Advisor model.",
+  "version": "0.3.0",
+  "description": "A Pane, opened with /session-controls, to see and change Autocompact, the Compact threshold and the Advisor model.",
   "author": {
     "name": "ApichatCR7"
   },
