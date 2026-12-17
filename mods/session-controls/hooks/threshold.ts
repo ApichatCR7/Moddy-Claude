@@ -13,10 +13,10 @@ export type ThresholdOption = {
 const AUTO: ThresholdOption = { value: 'auto', label: 'Auto' }
 
 /** Each offered threshold that fits in the model's full window. */
-function thresholdOptions(window: number): ThresholdOption[] {
+function thresholdOptions(window: number, buffer?: number): ThresholdOption[] {
   return OFFERED_TOKENS.filter(tokens => tokens <= window).map(tokens => ({
     value: String(tokens),
-    label: formatThreshold(tokens, window),
+    label: formatThreshold(tokens, buffer),
   }))
 }
 
@@ -29,7 +29,7 @@ export function thresholdChoice(
   threshold: ControlsSnapshot['threshold'],
   window: number,
 ): { options: ThresholdOption[]; value: string } {
-  const options = thresholdOptions(window)
+  const options = thresholdOptions(window, threshold.buffer)
 
   if (threshold.isAuto || threshold.tokens === undefined) {
     return { options: [...options, AUTO], value: AUTO.value }
@@ -39,7 +39,7 @@ export function thresholdChoice(
   if (options.some(option => option.value === value)) {
     return { options, value }
   }
-  const current = { value: 'current', label: formatThreshold(threshold.tokens, window) }
+  const current = { value: 'current', label: formatThreshold(threshold.tokens, threshold.buffer) }
 
   return { options: [...options, current], value: current.value }
 }

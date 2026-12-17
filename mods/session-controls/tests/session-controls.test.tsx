@@ -138,13 +138,13 @@ test('a saved Advisor model changed elsewhere shows in the Pane after the next t
   await ui.unmount()
 })
 
-test('on a 1M-window model the Pane offers 400k, 500k and 1M, each as tokens and percent', async ($, on) => {
+test('on a 1M-window model the Pane offers 400k, 500k and 1M, each showing where it compacts', async ($, on) => {
   fakeEngine(on, { window: 1_000_000, autoCompactWindow: 500_000, autocompactSource: 'settings' })
   await startSession($)
   const ui = await $.ui.mount(PANE)
 
-  expect(await optionsOf(ui, 'threshold')).toEqual(['400k (40%)', '500k (50%)', '1M (100%)'])
-  expect(await chosenIn(ui, 'threshold')).toBe('500k (50%)')
+  expect(await optionsOf(ui, 'threshold')).toEqual(['400k (compacts at ~367k)', '500k (compacts at ~467k)', '1M (compacts at ~967k)'])
+  expect(await chosenIn(ui, 'threshold')).toBe('500k (compacts at ~467k)')
   await ui.unmount()
 })
 
@@ -153,7 +153,7 @@ test('options larger than the model window are left out', async ($, on) => {
   await startSession($)
   const ui = await $.ui.mount(PANE)
 
-  expect(await optionsOf(ui, 'threshold')).toEqual(['400k (80%)', '500k (100%)'])
+  expect(await optionsOf(ui, 'threshold')).toEqual(['400k (compacts at ~367k)', '500k (compacts at ~467k)'])
   await ui.unmount()
 })
 
@@ -178,7 +178,7 @@ test('picking 500k runs the autocompact command with 500000', async ($, on) => {
     command: 'autocompact',
     args: '500000',
   })
-  expect(await chosenIn(pane, 'threshold')).toBe('500k (50%)')
+  expect(await chosenIn(pane, 'threshold')).toBe('500k (compacts at ~467k)')
   await pane.unmount()
 })
 
@@ -187,7 +187,7 @@ test("while Claude Code's default applies, the Pane shows Auto as the current va
   await startSession($)
   const ui = await $.ui.mount(PANE)
 
-  expect(await optionsOf(ui, 'threshold')).toEqual(['400k (40%)', '500k (50%)', '1M (100%)', 'Auto'])
+  expect(await optionsOf(ui, 'threshold')).toEqual(['400k (compacts at ~367k)', '500k (compacts at ~467k)', '1M (compacts at ~967k)', 'Auto'])
   expect(await chosenIn(ui, 'threshold')).toBe('Auto')
   await ui.unmount()
 })
@@ -197,7 +197,7 @@ test('a threshold set earlier that is not one of the options is still shown as t
   await startSession($)
   const ui = await $.ui.mount(PANE)
 
-  expect(await chosenIn(ui, 'threshold')).toBe('123k (12%)')
+  expect(await chosenIn(ui, 'threshold')).toBe('123k (compacts at ~90k)')
   await ui.unmount()
 })
 
@@ -211,7 +211,7 @@ test('an environment variable that forces the Autocompact window makes the Compa
   const ui = await $.ui.mount(PANE)
 
   expect(await locked(ui, 'Compact threshold')).toContain('CLAUDE_CODE_AUTO_COMPACT_WINDOW')
-  expect(await locked(ui, 'Compact threshold')).toContain('150k (75%)')
+  expect(await locked(ui, 'Compact threshold')).toContain('150k (compacts at ~117k)')
   expect(await ui.find({ type: 'Select', key: 'threshold' })).toBeUndefined()
   expect(engine.calls.filter(call => call.call === 'command.run')).toEqual([])
   await ui.unmount()
@@ -305,16 +305,32 @@ test('an Advisor that Claude Code does not offer (account or provider) is Locked
   await pane.unmount()
 })
 
-test('percent and tokens are measured against the model window, not the compaction window', async ($, on) => {
+test('with Autocompact off, the Compact threshold names no compaction point', async ($, on) => {
   fakeEngine(on, {
     window: 1_000_000,
     autoCompactWindow: 400_000,
     autocompactSource: 'settings',
+    isAutoCompactEnabled: false,
   })
   await startSession($)
   const pane = await $.ui.mount(PANE)
 
-  expect(await chosenIn(pane, 'threshold')).toBe('400k (40%)')
+  expect(await optionsOf(pane, 'threshold')).toEqual(['400k', '500k', '1M'])
+  expect(await chosenIn(pane, 'threshold')).toBe('400k')
+  await pane.unmount()
+})
+
+test("the Pane follows Claude Code's buffer when it is not the usual 33k", async ($, on) => {
+  fakeEngine(on, {
+    window: 1_000_000,
+    autoCompactWindow: 400_000,
+    autocompactSource: 'settings',
+    compactBuffer: 20_000,
+  })
+  await startSession($)
+  const pane = await $.ui.mount(PANE)
+
+  expect(await chosenIn(pane, 'threshold')).toBe('400k (compacts at ~380k)')
   await pane.unmount()
 })
 
@@ -361,7 +377,7 @@ test('the Pane offers its controls on a session the Mod joined after it started'
   fakeEngine(on, { window: 1_000_000 })
   const ui = await $.ui.mount(PANE)
 
-  expect(await optionsOf(ui, 'threshold')).toContain('500k (50%)')
+  expect(await optionsOf(ui, 'threshold')).toContain('500k (compacts at ~467k)')
   await ui.unmount()
 })
 
@@ -446,7 +462,7 @@ test('typing /autocompact 500000 shows in the Pane at once, with no turn', async
 
   await $.command.run(typed('autocompact', '500000'))
 
-  expect(await chosenIn(ui, 'threshold')).toBe('500k (50%)')
+  expect(await chosenIn(ui, 'threshold')).toBe('500k (compacts at ~467k)')
   await ui.unmount()
 })
 

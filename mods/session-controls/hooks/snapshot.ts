@@ -63,9 +63,10 @@ export async function readSavedAdvisor($: EngineInterface): Promise<string> {
  * Reads Claude Code once and says how things stand now. Every figure comes
  * from Claude Code; the Mod keeps no opinion of its own about any of them.
  *
- * Percentages are of the model's full context window (`context.window`). The
- * compaction window the engine measures its own breakdown against is only
- * ever read as a token count.
+ * The Compact threshold is read as a token count (`rawMaxTokens`), with the
+ * buffer Claude Code keeps below it, so the Pane can say where compaction
+ * begins. The model's full context window (`context.window`) only decides
+ * which options fit.
  */
 export async function buildSnapshot(
   $: EngineInterface,
@@ -87,6 +88,12 @@ export async function buildSnapshot(
       // `/autocompact` sets the window Claude Code compacts to, which is what
       // its breakdown calls `rawMaxTokens`; what the person picked reads back.
       tokens: breakdown?.rawMaxTokens,
+      buffer:
+        breakdown?.isAutoCompactEnabled === true &&
+        breakdown.rawMaxTokens !== undefined &&
+        breakdown.autoCompactThreshold !== undefined
+          ? breakdown.rawMaxTokens - breakdown.autoCompactThreshold
+          : undefined,
       isAuto: breakdown?.autocompactSource !== 'settings',
       lock:
         breakdown?.autocompactSource === 'env'

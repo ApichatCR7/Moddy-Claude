@@ -8,6 +8,11 @@ export type ControlsSnapshot = {
   threshold: {
     /** The Compact threshold in tokens, as Claude Code's `/autocompact` sets it. */
     tokens?: number
+    /**
+     * Tokens Claude Code keeps below the Compact threshold (its own
+     * `rawMaxTokens - autoCompactThreshold`); undefined while Autocompact is off.
+     */
+    buffer?: number
     /** True while Claude Code's own default applies (no value was set). */
     isAuto: boolean
     lock?: string
