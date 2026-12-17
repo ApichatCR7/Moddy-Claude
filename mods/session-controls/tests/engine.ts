@@ -23,6 +23,8 @@ export type EngineState = {
   /** What Claude Code reports as the compaction window in force. */
   autoCompactWindow: number
   autocompactSource: ContextWindowSource
+  /** How far below the compaction window Claude Code compacts; defaults to 33_000. */
+  compactBuffer?: number
   /** The `advisorModel` setting as saved; undefined when none. */
   advisorModel?: string
   /** Whether `/advisor` is offered at all (feature, account, provider). */
@@ -56,8 +58,8 @@ export type Call =
   | { call: 'ui.open'; pane: PaneOpenArgs }
   | { call: 'ui.toast'; text: string }
 
-/** Where Claude Code starts compacting sits this far below its compaction window. */
-const RESERVED_BELOW_WINDOW = 33_000
+/** Claude Code's default buffer: compaction starts this far below the compaction window. */
+const AUTOCOMPACT_BUFFER = 33_000
 
 /** How the desktop app's `/advisor` ends its answer. */
 const FOR_THIS_SESSION =
@@ -109,7 +111,7 @@ export const fakeEngine = (on: On, initial: Partial<EngineState> = {}) => {
     const breakdown = {
       isAutoCompactEnabled: isOn(),
       autoCompactThreshold: isOn()
-        ? state.autoCompactWindow - RESERVED_BELOW_WINDOW
+        ? state.autoCompactWindow - (state.compactBuffer ?? AUTOCOMPACT_BUFFER)
         : undefined,
       rawMaxTokens: state.autoCompactWindow,
       autocompactSource: state.autocompactSource,

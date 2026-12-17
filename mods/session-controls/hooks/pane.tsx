@@ -18,9 +18,9 @@ export async function drawPane(
   const isOn = state.autocompact.isOn
   const advisor = advisorChoice(state.advisor.model)
   const current =
-    threshold.tokens === undefined || window === undefined
+    threshold.tokens === undefined
       ? '—'
-      : formatThreshold(threshold.tokens, window)
+      : formatThreshold(threshold.tokens, threshold.buffer)
   const choice = window === undefined ? null : thresholdChoice(threshold, window)
 
   return (

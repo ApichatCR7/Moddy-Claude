@@ -12,15 +12,18 @@ The Mods here are made for the Claude Code desktop app. It behaves differently f
 - **Installed mid-session.** A Mod installed from the app becomes active in sessions already running, after their `session.start` has fired. Every render must therefore work from a fresh reading of the engine, with no state stored at session start.
 - **Band timing.** In a local session the `AbovePrompt` Band appears only after the chat has started.
 - **Transcript rows.** Every `$.command.run` leaves a command row and an output row in the chat. The user accepted this for this repo's Mods, so do not try to hide them.
+- **`/context` prints nothing in the chat.** Typed in the desktop app, its output goes only to the transcript. The context popover opened from the bottom-right of the prompt shows it instead.
+- **The context popover has its own picker.** It offers an "Auto-compact at" picker for the window.
 
 ## Compaction
 
 - `/autocompact <tokens>` sets the current model's auto-compact window (the glossary's Compact threshold). The minimum is 100k.
-- Compaction actually starts earlier, at about `window − min(maxOutput, 20000) − 13000`.
+- Compaction actually starts earlier, at about `window − min(maxOutput, 20000) − 13000`. The app's popover shows that reserve as "Autocompact buffer" (33K on current models), and the engine reports the resulting point as `context.breakdown.autoCompactThreshold` (absent when Autocompact is off).
 - `$.session.usage({ breakdown: 'summary' })` reports what is in effect:
   - `context.breakdown.rawMaxTokens` is the window that `/autocompact` set.
   - `autocompactSource` is `'settings'` when someone picked it and `'env'` when `CLAUDE_CODE_AUTO_COMPACT_WINDOW` decides it.
   - `isAutoCompactEnabled` says whether Autocompact is on.
+  - `autoCompactThreshold` is where compaction actually begins (absent when Autocompact is off).
 
 ## Engine rules
 

@@ -29,8 +29,12 @@ Claude Code's automatic summarising of the earlier conversation when the context
 _Avoid_: auto compact, auto-summary
 
 **Compact threshold**:
-The context size a model's Autocompact is set to (Claude Code calls it the "auto-compact window"). It is set separately for each model and shown in tokens and as a percentage of that model's context window. Compaction actually begins a little before it.
+The context size a model's Autocompact is set to (Claude Code calls it the "auto-compact window"). It is set separately for each model and shown in tokens along with where compaction actually begins, as Claude Code reports it.
 _Avoid_: trigger point, limit
+
+**Autocompact buffer**:
+The tokens Claude Code keeps below the Compact threshold. Compaction begins when the context reaches the threshold minus the buffer.
+_Avoid_: margin, reserve
 
 **Locked**:
 The state of a control the Mod cannot change, because something outside it (an environment variable, an account that lacks the feature) decides the value.
